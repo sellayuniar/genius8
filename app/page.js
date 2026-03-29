@@ -1,65 +1,123 @@
+"use client";
 import Image from "next/image";
+import { db } from "../config/firebase";
+import { collection, onSnapshot, query } from "firebase/firestore";
+import { useState, useEffect } from "react";
+import DataTable from "react-data-table-component";
+import moment from "moment";
+import "moment/locale/id";
 
 export default function Home() {
+  const [daftarKunjunganSiswa, setDaftarKunjunganSiswa] = useState([]);
+
+  useEffect(() => {
+    const q = query(collection(db, "kunjungan-siswa"));
+    onSnapshot(q, (snapshot) => {
+      setDaftarKunjunganSiswa(
+        snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+      );
+    });
+  }, []);
+
+  console.log(daftarKunjunganSiswa);
+
+  const customStyles = {
+    table: {
+      style: {
+        // padding: pending && "50px 0",
+        // height: pending && "100px",
+      },
+    },
+    progress: {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
+    },
+    tableWrapper: {
+      style: {
+        display: "table",
+        borderRadius: "100px",
+        boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+      },
+    },
+    rows: {
+      style: {
+        minHeight: "60px", //, override the row height
+        "&:hover:enabled": {
+          backgroundColor: "#D9D9D9",
+        },
+      },
+    },
+    headCells: {
+      style: {
+        paddingLeft: "8px", // override the cell padding for head cells
+        paddingRight: "8px",
+        fontWeight: "bold",
+        fontSize: "16px",
+        borderBottom: "3px solid #D9D9D9",
+      },
+    },
+    cells: {
+      style: {
+        paddingLeft: "8px", // override the cell padding for data cells
+        paddingRight: "8px",
+        fontSize: "16px",
+        borderBottom: "1px solid #ccc",
+
+        "&:hover:enabled": {
+          backgroundColor: "#D9D9D9",
+        },
+      },
+    },
+  };
+
+  const columnsDaftarKunjunganSiswa = [
+    {
+      name: "No.",
+      selector: (row, idx) => idx + 1,
+      width: "50px",
+      center: true,
+    },
+    {
+      name: "Tanggal",
+      selector: (row) => row.tanggal,
+      width: "150px",
+      center: true,
+    },
+    {
+      name: "Nama",
+      selector: (row) => row.nama,
+      sortable: true,
+      minWidth: "150px",
+    },
+    {
+      name: "Kelas",
+      selector: (row) => row.kelas,
+      sortable: true,
+      minWidth: "200px",
+    },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="w-full h-full bg-blue-100 ">
+      <h1 className="text-center text-2xl mt-10 font-bold">
+        Selamat datang di Website Perpus SMP Negeri 8
+      </h1>
+
+      <div className="w-full p-10">
+        <h2 className="text-xl font-bold"> Daftar Kunjungan Siswa</h2>
+        <div className="flex">
+          <div className="w-2/4"></div>
+          <DataTable
+            columns={columnsDaftarKunjunganSiswa}
+            data={daftarKunjunganSiswa}
+            className="w-full rounded-xl bg-white text-left shadow-lg"
+            customStyles={customStyles}
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
